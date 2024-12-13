@@ -57,6 +57,11 @@ static inline unsigned int depth_to_depth_bit(unsigned int depth)
 	return 1u << ((depth / 8) - 1);
 }
 
+static inline unsigned int depth_bit_to_depth(unsigned int depth_bit)
+{
+	return fls(depth_bit) * 8;
+}
+
 static inline u64 add_adc(u64 a, u64 b)
 {
 	asm("addq %1,%0\n\t"
@@ -67,3 +72,5 @@ static inline u64 add_adc(u64 a, u64 b)
 }
 
 int accumulate_msrs(unsigned int msr, unsigned int count, u64 *out);
+
+int test_all_cpus(int (*threadfn)(void *data));

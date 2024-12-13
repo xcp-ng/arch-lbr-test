@@ -6,11 +6,12 @@
 
 static DEFINE_MUTEX(albr_test0_lock);
 
-static void albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
-			    u64 orig_lbr_ctl)
+static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
+			   u64 orig_lbr_ctl)
 {
 	u64 lbr_info, lbr_from, lbr_to;
 	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
+	int ret = -EIO;
 
 	acpr_info("woken from sleep\n");
 
@@ -18,27 +19,31 @@ static void albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	/* test with lbr active */
 
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info) == 0);
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from) == 0);
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to) == 0);
+	AASSERT_EQ("d", 0,
+		   accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info));
+	AASSERT_EQ("d", 0,
+		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
+	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
 	acpr_info("summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info, lbr_from, lbr_to);
-	AASSERT(lbr_info);
-	AASSERT(lbr_from);
-	AASSERT(lbr_to);
+	AASSERT_NE("#llx", 0ull, lbr_info);
+	AASSERT_NE("#llx", 0ull, lbr_from);
+	AASSERT_NE("#llx", 0ull, lbr_to);
 
 	lbr_ctl_restore(orig_lbr_ctl);
 
 	/* test with lbr inactive */
 
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info) == 0);
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from) == 0);
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to) == 0);
+	AASSERT_EQ("d", 0,
+		   accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info));
+	AASSERT_EQ("d", 0,
+		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
+	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
 	acpr_info("of summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info, lbr_from, lbr_to);
-	AASSERT(lbr_info);
-	AASSERT(lbr_from);
-	AASSERT(lbr_to);
+	AASSERT_NE("#llx", 0ull, lbr_info);
+	AASSERT_NE("#llx", 0ull, lbr_from);
+	AASSERT_NE("#llx", 0ull, lbr_to);
 
 	/* test xsaves read with lbr active */
 
@@ -52,24 +57,26 @@ static void albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	}
 	acpr_info("xs summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
-	AASSERT(lbr_info_xs == lbr_info);
-	AASSERT(lbr_from_xs == lbr_from);
-	AASSERT(lbr_to_xs == lbr_to);
+	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
+	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
+	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
 
 	/* clear lbr */
 
-	AASSERT(try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth) == 0);
+	AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth));
 
 	/* test with lbr zeroed */
 
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info) == 0);
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from) == 0);
-	AASSERT(accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to) == 0);
+	AASSERT_EQ("d", 0,
+		   accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info));
+	AASSERT_EQ("d", 0,
+		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
+	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
 	acpr_info("of zeroed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info, lbr_from, lbr_to);
-	AASSERT(!lbr_info);
-	AASSERT(!lbr_from);
-	AASSERT(!lbr_to);
+	AASSERT_EQ("#llx", 0ull, lbr_info);
+	AASSERT_EQ("#llx", 0ull, lbr_from);
+	AASSERT_EQ("#llx", 0ull, lbr_to);
 
 	/* test xsaves read with lbr zeroed */
 
@@ -83,12 +90,16 @@ static void albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	}
 	acpr_info("xs zeroed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
-	AASSERT(lbr_info_xs == lbr_info);
-	AASSERT(lbr_from_xs == lbr_from);
-	AASSERT(lbr_to_xs == lbr_to);
+	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
+	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
+	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
+
+	ret = 0;
 
 aassert_fail:
 	mutex_unlock(&albr_test0_lock);
+
+	return ret;
 }
 
 static int albr_test0_cpu(void *info)
@@ -97,29 +108,32 @@ static int albr_test0_cpu(void *info)
 
 	AASSERT_GOTO(check_arch_lbr(), done);
 
+	u64 orig_lbr_depth = lbr_depth_save();
 	u64 orig_lbr_ctl = lbr_ctl_save();
 	AASSERT_GOTO(!orig_lbr_ctl, done);
-
-	u64 orig_lbr_depth = lbr_depth_save();
 
 	acpr_info("lbr_ctl=%#llx, lbr_depth=%#llx\n", orig_lbr_ctl,
 		  orig_lbr_depth);
 
 	struct albr_xregs_state *xs = albr_xstate_alloc();
-	AASSERT(xs);
+	AASSERT_NE("p", NULL, xs);
 
 	for (unsigned int depth = 8; depth <= 64; depth += 8) {
 		if (cpuid_eax(0x1c) & depth_to_depth_bit(depth)) {
 			acpr_info("testing depth %u\n", depth);
-			AASSERT(try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth) == 0);
-			AASSERT(try_wrmsrl(
+			AASSERT_EQ("d", 0,
+				   try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth));
+			AASSERT_EQ(
+				"d", 0,
+				try_wrmsrl(
 					MSR_ARCH_LBR_CTL,
 					(3ull << ARCH_LBR_CTL_CPL_OFFSET) |
 						(0x7full
 						 << ARCH_LBR_CTL_FILTER_OFFSET) |
-						ARCH_LBR_CTL_LBREN) == 0);
+						ARCH_LBR_CTL_LBREN));
 			msleep(100);
-			albr_test0_doit(xs, depth, orig_lbr_ctl);
+			AASSERT_EQ("d", 0,
+				   albr_test0_doit(xs, depth, orig_lbr_ctl));
 		}
 	}
 
@@ -129,44 +143,174 @@ aassert_fail:
 	if (xs)
 		albr_xstate_free(xs);
 
-	lbr_depth_restore(orig_lbr_depth);
 	lbr_ctl_restore(orig_lbr_ctl);
+	lbr_depth_restore(orig_lbr_depth);
 
 	acpr_info("test 0 %s\n", success ? "succeeded" : "failed");
 
 done:
+	struct completion *done = info;
+	complete(done);
 	return 0;
 }
 
 static void albr_test0(void)
 {
-	unsigned int cpu;
-	struct task_struct **threads =
-		kcalloc(NR_CPUS, sizeof(void *), GFP_KERNEL);
-
-	if (!threads) {
-		apr_err("cannot allocate thread list\n");
-		return;
-	}
-
-	unsigned int nthreads = 0;
-	for_each_online_cpu(cpu) {
-		struct task_struct *thread = kthread_run_on_cpu(
-			albr_test0_cpu, NULL, cpu, "albr/%u");
-		if (IS_ERR_OR_NULL(thread))
-			apr_err("cannot start thread on cpu %u\n", cpu);
-		threads[nthreads++] = thread;
-	}
-	for (unsigned int i = 0; i < nthreads; i++)
-		if (!IS_ERR_OR_NULL(threads[i]))
-			kthread_stop(threads[i]);
-	kfree(threads);
-
+	test_all_cpus(albr_test0_cpu);
 	apr_info("test 0 finished\n");
+}
+
+static void albr_detect_cpu(void *info)
+{
+	int *lips_buf = info;
+	unsigned int cpu = smp_processor_id();
+	if (cpu < nr_cpu_ids)
+		WRITE_ONCE(lips_buf[cpu], !!(cpuid_ecx(0x1c) & (1u << 31)));
+	else
+		apr_err("%u>=%u", cpu, nr_cpu_ids);
+}
+
+struct test1 {
+	struct completion done;
+	struct albr_xregs_state *xs;
+	u64 lbr_ctl, lbr_depth;
+};
+
+static int albr_test1_lip(void *info)
+{
+	struct test1 *data = info;
+	acpr_info("test1 lip");
+
+	u64 orig_lbr_depth = lbr_depth_save();
+	u64 orig_lbr_ctl = lbr_ctl_save();
+
+	data->lbr_depth = depth_bit_to_depth(cpuid_eax(0x1c) & 0xff);
+	wrmsrl(MSR_ARCH_LBR_DEPTH, data->lbr_depth);
+	data->lbr_ctl = (2ull << ARCH_LBR_CTL_CPL_OFFSET) |
+			(0x7full << ARCH_LBR_CTL_FILTER_OFFSET) |
+			ARCH_LBR_CTL_LBREN;
+	wrmsrl(MSR_ARCH_LBR_CTL, data->lbr_ctl);
+	msleep(1000);
+
+	albr_xsaves(data->xs, XFEATURE_MASK_LBR);
+
+	lbr_ctl_restore(orig_lbr_ctl);
+	lbr_depth_restore(orig_lbr_depth);
+
+	acpr_info("test1 lip done");
+
+	complete(&data->done);
+	return 0;
+}
+
+static int albr_test1_eip(void *info)
+{
+	struct test1 *data = info;
+	acpr_info("test1 eip");
+
+	u64 orig_lbr_depth = lbr_depth_save();
+	u64 orig_lbr_ctl = lbr_ctl_save();
+
+	wrmsrl(MSR_ARCH_LBR_CTL, 0);
+	albr_xrstors(data->xs, XFEATURE_MASK_LBR);
+
+	u64 found_depth;
+	rdmsrl(MSR_ARCH_LBR_DEPTH, found_depth);
+	acpr_info("found depth %llu\n", found_depth);
+	AASSERT_EQ("#llx", data->lbr_depth, found_depth);
+
+	for (u64 i = 0; i < found_depth; i++) {
+		u64 info, from, to;
+		AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_INFO_0 + i, &info));
+		AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_FROM_0 + i, &from));
+		AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_TO_0 + i, &to));
+		acpr_info("at depth %2llu lbr_info=%#llx vs %#llx\n", i, info,
+			  data->xs->lbr.entries[i].info);
+		acpr_info("at depth %2llu lbr_from=%#llx vs %#llx\n", i, from,
+			  data->xs->lbr.entries[i].from);
+		acpr_info("at depth %2llu lbr_to=%#llx vs %#llx\n", i, to,
+			  data->xs->lbr.entries[i].to);
+	}
+
+aassert_fail:
+	lbr_ctl_restore(orig_lbr_ctl);
+	lbr_depth_restore(orig_lbr_depth);
+
+	complete(&data->done);
+	return 0;
+}
+
+static int albr_test1_doit(unsigned int lipid, unsigned int eipid)
+{
+	int ret = -EIO;
+
+	struct albr_xregs_state *xs = NULL;
+	struct test1 *test1 = NULL;
+
+	xs = albr_xstate_alloc();
+	AASSERT(xs);
+
+	test1 = kmalloc(sizeof(struct test1), GFP_KERNEL);
+	AASSERT(test1);
+	test1->xs = xs;
+
+	init_completion(&test1->done);
+
+	struct task_struct *lipthread =
+		kthread_run_on_cpu(albr_test1_lip, test1, lipid, "albr-lip/%u");
+	AASSERT(!IS_ERR_OR_NULL(lipthread));
+	wait_for_completion(&test1->done);
+	AASSERT_EQ("d", 0, kthread_stop(lipthread));
+
+	reinit_completion(&test1->done);
+
+	struct task_struct *eipthread =
+		kthread_run_on_cpu(albr_test1_eip, test1, eipid, "albr-eip/%u");
+	AASSERT(!IS_ERR_OR_NULL(eipthread));
+	wait_for_completion(&test1->done);
+	AASSERT_EQ("d", 0, kthread_stop(eipthread));
+
+	ret = 0;
+
+aassert_fail:
+	kfree(test1);
+	kfree(xs);
+	return ret;
+}
+
+static void albr_test1(void)
+{
+	unsigned int lipid, eipid;
+	bool success = false;
+
+	int *lips_buf = kmalloc(nr_cpu_ids * sizeof(int), GFP_KERNEL);
+	memset(lips_buf, -1, nr_cpu_ids * sizeof(int));
+	on_each_cpu(albr_detect_cpu, lips_buf, 1);
+
+	for (unsigned int i = 0; i < nr_cpu_ids; i++) {
+		if (lips_buf[i] == 0)
+			eipid = i;
+		else if (lips_buf[i] == 1)
+			lipid = i;
+		else
+			apr_info("lips_buf[%u]=%d\n", i, lips_buf[i]);
+	}
+
+	apr_info("lipid=%u, eipid=%u\n", lipid, eipid);
+
+	kfree(lips_buf);
+
+	AASSERT_EQ("d", 0, albr_test1_doit(lipid, eipid));
+
+	success = true;
+
+aassert_fail:
+	apr_info("test 1 %s\n", success ? "succeeded" : "failed");
 }
 
 static const albr_test albr_tests[] = {
 	albr_test0,
+	albr_test1,
 };
 
 const albr_test albr_get_tests(int testno)
