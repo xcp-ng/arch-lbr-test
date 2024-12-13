@@ -283,6 +283,8 @@ static void albr_test1(void)
 	unsigned int lipid = UINT_MAX, eipid = UINT_MAX;
 	bool success = false;
 
+	AASSERT(check_arch_lbr());
+
 	int *lips_buf = kmalloc(nr_cpu_ids * sizeof(int), GFP_KERNEL);
 	memset(lips_buf, -1, nr_cpu_ids * sizeof(int));
 	on_each_cpu(albr_detect_cpu, lips_buf, 1);
