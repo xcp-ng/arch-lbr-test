@@ -280,7 +280,7 @@ aassert_fail:
 
 static void albr_test1(void)
 {
-	unsigned int lipid, eipid;
+	unsigned int lipid = UINT_MAX, eipid = UINT_MAX;
 	bool success = false;
 
 	int *lips_buf = kmalloc(nr_cpu_ids * sizeof(int), GFP_KERNEL);
@@ -300,7 +300,8 @@ static void albr_test1(void)
 
 	kfree(lips_buf);
 
-	AASSERT_EQ("d", 0, albr_test1_doit(lipid, eipid));
+	if (lipid != UINT_MAX && eipid != UINT_MAX)
+		AASSERT_EQ("d", 0, albr_test1_doit(lipid, eipid));
 
 	success = true;
 
