@@ -31,7 +31,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 		acpr_err("IA32_XSS LBR is off, ask your OS to turn it on");
 
 	/* force an exception */
-	acpr_info("forcing exception %d\n", access_ok(1ull << 63, 1));
+	acpr_info("forcing exception %d\n", access_ok(1ull << 62, 1));
 
 	/* test with lbr active */
 
