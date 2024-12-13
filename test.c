@@ -7,7 +7,7 @@
 static DEFINE_MUTEX(albr_test0_lock);
 
 static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
-			   u64 orig_lbr_ctl)
+			   u64 orig_lbr_ctl, u64 curr_lbr_ctl)
 {
 	u64 lbr_info, lbr_from, lbr_to;
 	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
@@ -42,6 +42,15 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_NE("#llx", 0ull, lbr_from);
 	AASSERT_NE("#llx", 0ull, lbr_to);
 
+	/* test xsaves with lbr active */
+
+	memset(xs, 0, ALBR_XSTATE_SIZE);
+	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", curr_lbr_ctl, xs->lbr.lbr_ctl);
+	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
+
+	/* phase 2 */
+
 	lbr_ctl_restore(orig_lbr_ctl);
 
 	/* test with lbr inactive */
@@ -70,6 +79,9 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
+	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
+
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
 		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
@@ -97,6 +109,9 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
+	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
+
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
 		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
@@ -148,6 +163,9 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
+	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
+
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
 		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
@@ -197,13 +215,13 @@ static int albr_test0_cpu(void *info)
 
 		acpr_info("testing depth %u\n", depth);
 		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth));
+		u64 new_lbr_ctl = (3ull << ARCH_LBR_CTL_CPL_OFFSET) |
+				  (0x7full << ARCH_LBR_CTL_FILTER_OFFSET) |
+				  ARCH_LBR_CTL_LBREN;
+		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_CTL, new_lbr_ctl));
 		AASSERT_EQ("d", 0,
-			   try_wrmsrl(MSR_ARCH_LBR_CTL,
-				      (3ull << ARCH_LBR_CTL_CPL_OFFSET) |
-					      (0x7full
-					       << ARCH_LBR_CTL_FILTER_OFFSET) |
-					      ARCH_LBR_CTL_LBREN));
-		AASSERT_EQ("d", 0, albr_test0_doit(xs, depth, orig_lbr_ctl));
+			   albr_test0_doit(xs, depth, orig_lbr_ctl,
+					   new_lbr_ctl));
 	}
 
 	success = true;
