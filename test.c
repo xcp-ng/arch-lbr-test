@@ -53,13 +53,29 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_NE("#llx", 0ull, lbr_from);
 	AASSERT_NE("#llx", 0ull, lbr_to);
 
+	/* test xsaves read with lbr inactive */
+
+	memset(xs, 0, ALBR_XSTATE_SIZE);
+	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
+	for (unsigned int i = 0; i < depth; i++) {
+		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
+		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
+		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
+	}
+	acpr_info("xs summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
+		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
+	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
+	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
+	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
+
 	/* force vmexit if any */
 
 	msleep(100);
 	cpuid(0x1c, &eax, &ebx, &ecx, &edx);
 	acpr_info("cpuid 0x1c: %08x %08x %08x", eax, ebx, ecx);
 
-	/* test xsaves read with lbr active */
+	/* test xsaves read once more with lbr inactive */
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	albr_xsaves(xs, XFEATURE_MASK_LBR);
