@@ -13,6 +13,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
 	int ret = -EIO;
 
+	msleep(100);
 	acpr_info("woken from sleep\n");
 
 	mutex_lock(&albr_test0_lock);
@@ -44,6 +45,13 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_NE("#llx", 0ull, lbr_info);
 	AASSERT_NE("#llx", 0ull, lbr_from);
 	AASSERT_NE("#llx", 0ull, lbr_to);
+
+	/* force vmexit if any */
+
+	msleep(100);
+	unsigned int eax, ebx, ecx, edx;
+	cpuid(0x1c, &eax, &ebx, &ecx, &edx);
+	acpr_info("cpuid 0x1c: %08lx %08lx %08lx", eax, ebx, ecx);
 
 	/* test xsaves read with lbr active */
 
@@ -131,7 +139,6 @@ static int albr_test0_cpu(void *info)
 						(0x7full
 						 << ARCH_LBR_CTL_FILTER_OFFSET) |
 						ARCH_LBR_CTL_LBREN));
-			msleep(100);
 			AASSERT_EQ("d", 0,
 				   albr_test0_doit(xs, depth, orig_lbr_ctl));
 		}
