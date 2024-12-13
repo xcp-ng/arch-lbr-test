@@ -11,12 +11,19 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 {
 	u64 lbr_info, lbr_from, lbr_to;
 	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
+	unsigned int eax, ebx, ecx, edx;
+	u64 xss;
 	int ret = -EIO;
 
 	msleep(100);
-	acpr_info("woken from sleep\n");
 
 	mutex_lock(&albr_test0_lock);
+
+	acpr_info("woken from sleep\n");
+
+	rdmsrl(MSR_IA32_XSS, xss);
+	if (xss & ALBR_XFEATURE_MASK_LBR)
+		acpr_err("IA32_XSS LBR is active, ask your OS to turn it off");
 
 	/* test with lbr active */
 
@@ -49,7 +56,6 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	/* force vmexit if any */
 
 	msleep(100);
-	unsigned int eax, ebx, ecx, edx;
 	cpuid(0x1c, &eax, &ebx, &ecx, &edx);
 	acpr_info("cpuid 0x1c: %08lx %08lx %08lx", eax, ebx, ecx);
 
