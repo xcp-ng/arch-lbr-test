@@ -42,6 +42,12 @@ int test_all_cpus(int (*threadfn)(void *data))
 		struct task_struct *thread = kthread_create_on_cpu(
 			threadfn, &completions[cpu], cpu, "albr/%u");
 		if (!IS_ERR(thread)) {
+			/*
+			 * we must grab a reference to the kthread here;
+			 * otherwise, if the kthread dies before we get a
+			 * chance to stop it, kthread_stop() will end up
+			 * referencing a dead object
+			 */
 			get_task_struct(thread);
 			wake_up_process(thread);
 			threads[cpu] = thread;
