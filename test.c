@@ -36,7 +36,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_EQ("d", 0,
 		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
 	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
-	acpr_info("summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
+	acpr_info("ac summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info, lbr_from, lbr_to);
 	AASSERT_NE("#llx", 0ull, lbr_info);
 	AASSERT_NE("#llx", 0ull, lbr_from);
@@ -100,13 +100,13 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
 		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
 	}
-	acpr_info("xs summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
+	acpr_info("x2 summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
 		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
 	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
 	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
 	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
 
-	acpr_info("xs        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
+	acpr_info("x2        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
 		  xs->lbr.ler_info, xs->lbr.ler_from, xs->lbr.ler_to);
 	AASSERT_EQ("#llx", ler_info, xs->lbr.ler_info);
 	AASSERT_EQ("#llx", ler_from, xs->lbr.ler_from);
@@ -134,7 +134,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info_2));
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from_2));
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to_2));
-	acpr_info("of zeroed ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
+	acpr_info("of        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
 		  ler_info_2, ler_from_2, ler_to_2);
 
 	AASSERT_EQ("#llx", ler_info, ler_info_2);
