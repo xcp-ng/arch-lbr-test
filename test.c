@@ -57,9 +57,9 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_NE("#llx", 0ull, lbr_from);
 	AASSERT_NE("#llx", 0ull, lbr_to);
 
-	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, ler_info));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, ler_from));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, ler_to));
+	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info));
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from));
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to));
 	acpr_info("of        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
 		  ler_info, ler_from, ler_to);
 
@@ -131,9 +131,9 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	/* clearing lbr doesn't clear ler */
 
-	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, ler_info_2));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, ler_from_2));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, ler_to_2));
+	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info_2));
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from_2));
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to_2));
 	acpr_info("of zeroed ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
 		  ler_info_2, ler_from_2, ler_to_2);
 
