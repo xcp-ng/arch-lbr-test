@@ -39,18 +39,21 @@ int test_all_cpus(int (*threadfn)(void *data))
 
 	for_each_online_cpu(cpu) {
 		init_completion(&completions[cpu]);
-		struct task_struct *thread = kthread_run_on_cpu(
+		struct task_struct *thread = kthread_create_on_cpu(
 			threadfn, &completions[cpu], cpu, "albr/%u");
-		if (IS_ERR(thread))
+		if (!IS_ERR(thread)) {
+			get_task_struct(thread);
+			wake_up_process(thread);
+			threads[cpu] = thread;
+		} else {
 			apr_err("cannot start thread on cpu %u: %ld\n", cpu,
 				PTR_ERR(thread));
-		else
-			threads[cpu] = thread;
+		}
 	}
 	for (unsigned int cpu = 0; cpu < nr_cpu_ids; cpu++) {
 		if (!IS_ERR_OR_NULL(threads[cpu])) {
 			wait_for_completion(&completions[cpu]);
-			kthread_stop(threads[cpu]);
+			kthread_stop_put(threads[cpu]);
 		}
 	}
 

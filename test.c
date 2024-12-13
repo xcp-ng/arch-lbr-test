@@ -282,17 +282,21 @@ static int albr_test1_doit(unsigned int lipid, unsigned int eipid)
 
 	init_completion(&test1->done);
 
-	struct task_struct *lipthread =
-		kthread_run_on_cpu(albr_test1_lip, test1, lipid, "albr-lip/%u");
-	AASSERT(!IS_ERR_OR_NULL(lipthread));
+	struct task_struct *lipthread = kthread_create_on_cpu(
+		albr_test1_lip, test1, lipid, "albr-lip/%u");
+	AASSERT(!IS_ERR(lipthread));
+	get_task_struct(lipthread);
+	wake_up_process(lipthread);
 	wait_for_completion(&test1->done);
 	AASSERT_EQ("d", 0, kthread_stop(lipthread));
 
 	reinit_completion(&test1->done);
 
-	struct task_struct *eipthread =
-		kthread_run_on_cpu(albr_test1_eip, test1, eipid, "albr-eip/%u");
-	AASSERT(!IS_ERR_OR_NULL(eipthread));
+	struct task_struct *eipthread = kthread_create_on_cpu(
+		albr_test1_eip, test1, eipid, "albr-eip/%u");
+	AASSERT(!IS_ERR(eipthread));
+	get_task_struct(eipthread);
+	wake_up_process(eipthread);
 	wait_for_completion(&test1->done);
 	AASSERT_EQ("d", 0, kthread_stop(eipthread));
 
