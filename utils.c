@@ -37,20 +37,20 @@ int test_all_cpus(int (*threadfn)(void *data))
 		return -ENOMEM;
 	}
 
-	unsigned int nthreads = 0;
 	for_each_online_cpu(cpu) {
 		init_completion(&completions[cpu]);
 		struct task_struct *thread = kthread_run_on_cpu(
 			threadfn, &completions[cpu], cpu, "albr/%u");
-		if (IS_ERR_OR_NULL(thread))
-			apr_err("cannot start thread on cpu %u\n", cpu);
+		if (IS_ERR(thread))
+			apr_err("cannot start thread on cpu %u: %ld\n", cpu,
+				PTR_ERR(thread));
 		else
-			threads[nthreads++] = thread;
+			threads[cpu] = thread;
 	}
-	for (unsigned int i = 0; i < nthreads; i++) {
-		if (!IS_ERR_OR_NULL(threads[i])) {
-			wait_for_completion(&completions[i]);
-			kthread_stop(threads[i]);
+	for (unsigned int cpu = 0; cpu < nr_cpu_ids; cpu++) {
+		if (!IS_ERR_OR_NULL(threads[cpu])) {
+			wait_for_completion(&completions[cpu]);
+			kthread_stop(threads[cpu]);
 		}
 	}
 

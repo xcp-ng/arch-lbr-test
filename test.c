@@ -22,8 +22,8 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	acpr_info("woken from sleep\n");
 
 	rdmsrl(MSR_IA32_XSS, xss);
-	if (xss & ALBR_XFEATURE_MASK_LBR)
-		acpr_err("IA32_XSS LBR is active, ask your OS to turn it off");
+	if (!(xss & ALBR_XFEATURE_MASK_LBR))
+		acpr_err("IA32_XSS LBR is off, ask your OS to turn it on");
 
 	/* test with lbr active */
 
@@ -133,21 +133,18 @@ static int albr_test0_cpu(void *info)
 	AASSERT_NE("p", NULL, xs);
 
 	for (unsigned int depth = 8; depth <= 64; depth += 8) {
-		if (cpuid_eax(0x1c) & depth_to_depth_bit(depth)) {
-			acpr_info("testing depth %u\n", depth);
-			AASSERT_EQ("d", 0,
-				   try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth));
-			AASSERT_EQ(
-				"d", 0,
-				try_wrmsrl(
-					MSR_ARCH_LBR_CTL,
-					(3ull << ARCH_LBR_CTL_CPL_OFFSET) |
-						(0x7full
-						 << ARCH_LBR_CTL_FILTER_OFFSET) |
-						ARCH_LBR_CTL_LBREN));
-			AASSERT_EQ("d", 0,
-				   albr_test0_doit(xs, depth, orig_lbr_ctl));
-		}
+		if (!(cpuid_eax(0x1c) & depth_to_depth_bit(depth)))
+			continue;
+
+		acpr_info("testing depth %u\n", depth);
+		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth));
+		AASSERT_EQ("d", 0,
+			   try_wrmsrl(MSR_ARCH_LBR_CTL,
+				      (3ull << ARCH_LBR_CTL_CPL_OFFSET) |
+					      (0x7full
+					       << ARCH_LBR_CTL_FILTER_OFFSET) |
+					      ARCH_LBR_CTL_LBREN));
+		AASSERT_EQ("d", 0, albr_test0_doit(xs, depth, orig_lbr_ctl));
 	}
 
 	success = true;
