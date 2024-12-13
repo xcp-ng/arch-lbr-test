@@ -71,7 +71,6 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	/* force vmexit if any */
 
-	msleep(100);
 	cpuid(0x1c, &eax, &ebx, &ecx, &edx);
 	acpr_info("cpuid 0x1c: %08x %08x %08x", eax, ebx, ecx);
 
