@@ -29,8 +29,6 @@ int test_all_cpus(int (*threadfn)(void *data))
 	unsigned int cpu;
 	struct task_struct **threads =
 		kcalloc(nr_cpu_ids, sizeof(void *), GFP_KERNEL);
-	struct completion *completions =
-		kcalloc(nr_cpu_ids, sizeof(struct completion), GFP_KERNEL);
 
 	if (!threads) {
 		apr_err("cannot allocate thread list\n");
@@ -38,9 +36,8 @@ int test_all_cpus(int (*threadfn)(void *data))
 	}
 
 	for_each_online_cpu(cpu) {
-		init_completion(&completions[cpu]);
-		struct task_struct *thread = kthread_create_on_cpu(
-			threadfn, &completions[cpu], cpu, "albr/%u");
+		struct task_struct *thread =
+			kthread_create_on_cpu(threadfn, NULL, cpu, "albr/%u");
 		if (!IS_ERR(thread)) {
 			/*
 			 * we must grab a reference to the kthread here;
@@ -56,12 +53,9 @@ int test_all_cpus(int (*threadfn)(void *data))
 				PTR_ERR(thread));
 		}
 	}
-	for (unsigned int cpu = 0; cpu < nr_cpu_ids; cpu++) {
-		if (!IS_ERR_OR_NULL(threads[cpu])) {
-			wait_for_completion(&completions[cpu]);
+	for (unsigned int cpu = 0; cpu < nr_cpu_ids; cpu++)
+		if (!IS_ERR_OR_NULL(threads[cpu]))
 			kthread_stop_put(threads[cpu]);
-		}
-	}
 
 	kfree(threads);
 	return 0;

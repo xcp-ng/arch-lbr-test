@@ -174,8 +174,6 @@ aassert_fail:
 	acpr_info("test 0 %s\n", success ? "succeeded" : "failed");
 
 done:
-	struct completion *done = info;
-	complete(done);
 	return 0;
 }
 
@@ -196,7 +194,6 @@ static void albr_detect_cpu(void *info)
 }
 
 struct test1 {
-	struct completion done;
 	struct albr_xregs_state *xs;
 	u64 lbr_ctl, lbr_depth;
 };
@@ -224,7 +221,6 @@ static int albr_test1_lip(void *info)
 
 	acpr_info("test1 lip done");
 
-	complete(&data->done);
 	return 0;
 }
 
@@ -261,7 +257,6 @@ aassert_fail:
 	lbr_ctl_restore(orig_lbr_ctl);
 	lbr_depth_restore(orig_lbr_depth);
 
-	complete(&data->done);
 	return 0;
 }
 
@@ -279,24 +274,18 @@ static int albr_test1_doit(unsigned int lipid, unsigned int eipid)
 	AASSERT(test1);
 	test1->xs = xs;
 
-	init_completion(&test1->done);
-
 	struct task_struct *lipthread = kthread_create_on_cpu(
 		albr_test1_lip, test1, lipid, "albr-lip/%u");
 	AASSERT(!IS_ERR(lipthread));
 	get_task_struct(lipthread);
 	wake_up_process(lipthread);
-	wait_for_completion(&test1->done);
 	AASSERT_EQ("d", 0, kthread_stop(lipthread));
-
-	reinit_completion(&test1->done);
 
 	struct task_struct *eipthread = kthread_create_on_cpu(
 		albr_test1_eip, test1, eipid, "albr-eip/%u");
 	AASSERT(!IS_ERR(eipthread));
 	get_task_struct(eipthread);
 	wake_up_process(eipthread);
-	wait_for_completion(&test1->done);
 	AASSERT_EQ("d", 0, kthread_stop(eipthread));
 
 	ret = 0;
