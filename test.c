@@ -13,11 +13,13 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
 	unsigned int eax, ebx, ecx, edx;
 	u64 xss;
+	unsigned long flags;
 	int ret = -EIO;
 
 	msleep(100);
 
 	mutex_lock(&albr_test0_lock);
+	local_irq_save(flags);
 
 	acpr_info("woken from sleep\n");
 
@@ -126,6 +128,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	ret = 0;
 
 aassert_fail:
+	local_irq_restore(flags);
 	mutex_unlock(&albr_test0_lock);
 
 	return ret;
