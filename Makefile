@@ -14,7 +14,7 @@ default:
 test:
 	-@sudo rmmod arch_lbr_test 2>/dev/null
 	@sudo insmod arch_lbr_test.ko
-	/bin/sh -c 'count=$$(($$(cat /sys/kernel/arch_lbr_test/test) - 1)); for i in $$(seq 0 $$count); do echo $$i | sudo tee /sys/kernel/arch_lbr_test/test; done'
+	@./doit.sh
 	@sudo rmmod arch_lbr_test
 
 clean:
