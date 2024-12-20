@@ -213,7 +213,7 @@ static int albr_test0_cpu(void *info)
 
 	struct albr_xregs_state *xs = albr_xstate_alloc();
 	AASSERT_NE("p", NULL, xs);
-	acpr_info("xs=%p\n", xs);
+	acpr_info("xs=%#px\n", xs);
 
 	for (unsigned int depth = 8; depth <= 64; depth += 8) {
 		if (!(cpuid_eax(0x1c) & depth_to_depth_bit(depth)))
