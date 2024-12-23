@@ -2,25 +2,26 @@
 
 #include "albr_private.h"
 
-#define AASSERT_GOTO(x, label)                      \
-	do {                                        \
-		if (!(x)) {                         \
-			acpr_err("Fail: %s\n", #x); \
-			goto label;                 \
-		}                                   \
+#define AASSERT_GOTO(x, label)                                               \
+	do {                                                                 \
+		if (!(x)) {                                                  \
+			acpr_err("Fail %s:%s %s\n", __FILE__, __LINE__, #x); \
+			goto label;                                          \
+		}                                                            \
 	} while (0)
 
 #define AASSERT(x) AASSERT_GOTO(x, aassert_fail)
 
-#define AASSERT_OP_GOTO(fmt, op, val, x, label)                       \
-	do {                                                          \
-		__auto_type _val = (val);                             \
-		__auto_type _x = (x);                                 \
-		if (!((_val)op(_x))) {                                \
-			acpr_err("Fail: %s (%" fmt " != %" fmt ")\n", \
-				 #val " " #op " " #x, _val, _x);      \
-			goto label;                                   \
-		}                                                     \
+#define AASSERT_OP_GOTO(fmt, op, val, x, label)                            \
+	do {                                                               \
+		__auto_type _val = (val);                                  \
+		__auto_type _x = (x);                                      \
+		if (!((_val)op(_x))) {                                     \
+			acpr_err("Fail %s:%s %s (%" fmt " != %" fmt ")\n", \
+				 __FILE__, __LINE__, #val " " #op " " #x,  \
+				 _val, _x);                                \
+			goto label;                                        \
+		}                                                          \
 	} while (0)
 
 #define AASSERT_EQ(fmt, val, x) AASSERT_OP_GOTO(fmt, ==, val, x, aassert_fail)
