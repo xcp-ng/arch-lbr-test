@@ -5,7 +5,7 @@
 #define AASSERT_GOTO(x, label)                                               \
 	do {                                                                 \
 		if (!(x)) {                                                  \
-			acpr_err("Fail %s:%s %s\n", __FILE__, __LINE__, #x); \
+			acpr_err("Fail %s:%d %s\n", __FILE__, __LINE__, #x); \
 			goto label;                                          \
 		}                                                            \
 	} while (0)
@@ -17,7 +17,7 @@
 		__auto_type _val = (val);                                  \
 		__auto_type _x = (x);                                      \
 		if (!((_val)op(_x))) {                                     \
-			acpr_err("Fail %s:%s %s (%" fmt " != %" fmt ")\n", \
+			acpr_err("Fail %s:%d %s (%" fmt " != %" fmt ")\n", \
 				 __FILE__, __LINE__, #val " " #op " " #x,  \
 				 _val, _x);                                \
 			goto label;                                        \
