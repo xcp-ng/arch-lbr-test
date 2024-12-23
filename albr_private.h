@@ -9,13 +9,13 @@
 #define apr_err(fmt, ...) printk(KERN_ERR "albr: " fmt, ##__VA_ARGS__)
 
 #define acprintk(fmt, ...) \
-	aprintk("%4d: " fmt, smp_processor_id(), ##__VA_ARGS__)
+	aprintk("%3d: " fmt, smp_processor_id(), ##__VA_ARGS__)
 #define acpr_info(fmt, ...) \
-	apr_info("%4d: " fmt, smp_processor_id(), ##__VA_ARGS__)
+	apr_info("%3d: " fmt, smp_processor_id(), ##__VA_ARGS__)
 #define acpr_warn(fmt, ...) \
-	apr_warn("%4d: " fmt, smp_processor_id(), ##__VA_ARGS__)
+	apr_warn("%3d: " fmt, smp_processor_id(), ##__VA_ARGS__)
 #define acpr_err(fmt, ...) \
-	apr_err("%4d: " fmt, smp_processor_id(), ##__VA_ARGS__)
+	apr_err("%3d: " fmt, smp_processor_id(), ##__VA_ARGS__)
 
 ssize_t albr_test_show(struct kobject *, struct attribute *, char *);
 ssize_t albr_test_store(struct kobject *, struct attribute *, const char *,
