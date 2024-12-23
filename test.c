@@ -284,6 +284,7 @@ static int albr_test1_lip(void *info)
 
 	AASSERT_EQ("d", 0, albr_xsaves(data->xs, XFEATURE_MASK_LBR));
 
+aassert_fail:
 	lbr_ctl_restore(orig_lbr_ctl);
 	lbr_depth_restore(orig_lbr_depth);
 
