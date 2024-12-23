@@ -226,9 +226,7 @@ static int albr_test0_cpu(void *info)
 				  (0x7full << ARCH_LBR_CTL_FILTER_OFFSET) |
 				  ARCH_LBR_CTL_LBREN;
 		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_CTL, new_lbr_ctl));
-		AASSERT_EQ("d", 0,
-			   albr_test0_doit(xs, depth, orig_lbr_ctl,
-					   new_lbr_ctl));
+		AASSERT_EQ("d", 0, albr_test0_doit(xs, depth, 0, new_lbr_ctl));
 	}
 
 	success = true;
