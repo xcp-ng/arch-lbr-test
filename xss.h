@@ -91,7 +91,7 @@ struct albr_xregs_state {
 } __attribute__((packed, aligned(64)));
 
 #define ALBR_XSTATE_SIZE \
-	(sizeof(struct albr_xregs_state) + sizeof(struct albr_lbr_entry) * 64)
+	(sizeof(struct albr_xregs_state) + sizeof(struct albr_lbr_entry) * 32)
 
 static inline int albr_xsaves(struct albr_xregs_state *xstate, u64 mask)
 {
@@ -111,7 +111,7 @@ static inline int albr_xrstors(struct albr_xregs_state *xstate, u64 mask)
 
 static inline struct albr_xregs_state *albr_xstate_alloc(void)
 {
-	return kcalloc(1, ALBR_XSTATE_SIZE, GFP_KERNEL);
+	return kcalloc(1, 4096, GFP_KERNEL);
 }
 
 static inline void albr_xstate_free(struct albr_xregs_state *p)
