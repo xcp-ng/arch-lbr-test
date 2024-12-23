@@ -220,6 +220,7 @@ static int albr_test0_cpu(void *info)
 			continue;
 
 		acpr_info("testing depth %u\n", depth);
+		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_CTL, 0));
 		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_DEPTH, depth));
 		u64 new_lbr_ctl = (3ull << ARCH_LBR_CTL_CPL_OFFSET) |
 				  (0x7full << ARCH_LBR_CTL_FILTER_OFFSET) |
