@@ -50,7 +50,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	/* test xsaves with lbr active */
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
-	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
 	AASSERT_EQ("#llx", curr_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -83,7 +83,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	/* test xsaves read with lbr inactive */
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
-	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -113,7 +113,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	/* test xsaves read once more with lbr inactive */
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
-	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -167,7 +167,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	/* test xsaves read with lbr zeroed */
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
-	albr_xsaves(xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -282,7 +282,7 @@ static int albr_test1_lip(void *info)
 	wrmsrl(MSR_ARCH_LBR_CTL, data->lbr_ctl);
 	msleep(1000);
 
-	albr_xsaves(data->xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("d", 0, albr_xsaves(data->xs, XFEATURE_MASK_LBR));
 
 	lbr_ctl_restore(orig_lbr_ctl);
 	lbr_depth_restore(orig_lbr_depth);
@@ -300,8 +300,8 @@ static int albr_test1_eip(void *info)
 	u64 orig_lbr_depth = lbr_depth_save();
 	u64 orig_lbr_ctl = lbr_ctl_save();
 
-	wrmsrl(MSR_ARCH_LBR_CTL, 0);
-	albr_xrstors(data->xs, XFEATURE_MASK_LBR);
+	AASSERT_EQ("d", 0, wrmsrl_safe(MSR_ARCH_LBR_CTL, 0));
+	AASSERT_EQ("d", 0, albr_xrstors(data->xs, XFEATURE_MASK_LBR));
 
 	u64 found_depth;
 	rdmsrl(MSR_ARCH_LBR_DEPTH, found_depth);

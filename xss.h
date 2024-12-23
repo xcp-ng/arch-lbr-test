@@ -93,28 +93,28 @@ struct albr_xregs_state {
 #define ALBR_XSTATE_SIZE \
 	(sizeof(struct albr_xregs_state) + sizeof(struct albr_lbr_entry) * 64)
 
-static void albr_xsaves(struct albr_xregs_state *xstate, u64 mask)
+static inline int albr_xsaves(struct albr_xregs_state *xstate, u64 mask)
 {
 	int err;
 
 	ALBR_XSTATE_OP(ALBR_XSAVES, xstate, (u32)mask, (u32)(mask >> 32), err);
-	WARN_ON_ONCE(err);
+	return err;
 }
 
-static void albr_xrstors(struct albr_xregs_state *xstate, u64 mask)
+static inline int albr_xrstors(struct albr_xregs_state *xstate, u64 mask)
 {
 	int err;
 
 	ALBR_XSTATE_OP(ALBR_XRSTORS, xstate, (u32)mask, (u32)(mask >> 32), err);
-	WARN_ON_ONCE(err);
+	return err;
 }
 
-static struct albr_xregs_state *albr_xstate_alloc(void)
+static inline struct albr_xregs_state *albr_xstate_alloc(void)
 {
 	return kcalloc(1, ALBR_XSTATE_SIZE, GFP_KERNEL);
 }
 
-static void albr_xstate_free(struct albr_xregs_state *p)
+static inline void albr_xstate_free(struct albr_xregs_state *p)
 {
 	kfree(p);
 }
