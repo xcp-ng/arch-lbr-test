@@ -82,10 +82,9 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to));
 	acpr_info("of        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
 		  ler_info, ler_from, ler_to);
-	/* TODO: reenable ler test */
-	//AASSERT_NE("#llx", 0ull, ler_info);
-	//AASSERT_NE("#llx", 0ull, ler_from);
-	//AASSERT_NE("#llx", 0ull, ler_to);
+	AASSERT_NE("#llx", 0ull, ler_info);
+	AASSERT_NE("#llx", 0ull, ler_from);
+	AASSERT_NE("#llx", 0ull, ler_to);
 
 	/* test xsaves read with lbr inactive */
 
