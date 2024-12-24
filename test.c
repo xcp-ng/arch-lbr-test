@@ -30,9 +30,15 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	if (!(xss & ALBR_XFEATURE_MASK_LBR))
 		acpr_err("IA32_XSS LBR is off, ask your OS to turn it on");
 
-	/* force an exception by accessing a reserved MSR */
-	u64 dummy;
-	acpr_info("forcing exception %d\n", rdmsrl_safe(0x4000ffff, &dummy));
+	/*
+	 * force an exception by accessing a non-canonical address
+	 * rdmsr is not usable here since LER setting after exception
+	 * injection is not yet implemented
+	 */
+	int dummy;
+	acpr_info("forcing exception %lu\n",
+		  copy_from_user(&dummy, (const void *)(1ull << 62),
+				 sizeof(dummy)));
 
 	/* test with lbr active */
 
