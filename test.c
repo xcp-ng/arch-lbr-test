@@ -32,7 +32,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_CTL, &tmp));
 	AASSERT_EQ("#llx", curr_lbr_ctl, tmp);
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_DEPTH, &tmp));
-	AASSERT_EQ("#llx", depth, tmp);
+	AASSERT_EQ("#llx", (uint64_t)depth, tmp);
 
 	/*
 	 * force an exception by accessing a non-canonical address
