@@ -16,8 +16,10 @@ int accumulate_msrs(unsigned int msr, unsigned int count, u64 *out)
 	u64 tmp;
 	int ret;
 	for (unsigned int i = 0; i < count; i++) {
-		if ((ret = rdmsrl_safe(msr + i, &tmp)))
+		if ((ret = rdmsrl_safe(msr + i, &tmp))) {
+			apr_err("rdmsr %u failed %d\n", msr, ret);
 			return ret;
+		}
 		outval = add_adc(outval, tmp);
 	}
 	*out = outval;
