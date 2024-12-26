@@ -14,7 +14,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	u64 ler_info, ler_from, ler_to;
 	u64 ler_info_2, ler_from_2, ler_to_2;
 	unsigned int eax, ebx, ecx, edx;
-	u64 xss;
+	u64 tmp;
 	unsigned long flags;
 	int ret = -EIO;
 
@@ -26,9 +26,13 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	acpr_info("woken from sleep\n");
 
-	rdmsrl(MSR_IA32_XSS, xss);
-	if (!(xss & ALBR_XFEATURE_MASK_LBR))
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_XSS, &tmp));
+	if (!(tmp & ALBR_XFEATURE_MASK_LBR))
 		acpr_err("IA32_XSS LBR is off, ask your OS to turn it on");
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_CTL, &tmp));
+	AASSERT_EQ("#llx", curr_lbr_ctl, tmp);
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_DEPTH, &tmp));
+	AASSERT_EQ("#llx", depth, tmp);
 
 	/*
 	 * force an exception by accessing a non-canonical address
