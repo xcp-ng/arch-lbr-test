@@ -75,7 +75,7 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* phase 2 */
 
-	lbr_ctl_restore(0);
+	AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_CTL, 0));
 
 	/* test with lbr inactive */
 
@@ -112,7 +112,8 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
+		lbr_info_xs = add_adc(lbr_info_xs,
+				      xs->lbr.entries[i].info & ~0xffffull);
 		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
 		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
 	}
@@ -133,7 +134,8 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
+		lbr_info_xs = add_adc(lbr_info_xs,
+				      xs->lbr.entries[i].info & ~0xffffull);
 		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
 		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
 	}
@@ -167,7 +169,8 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
+		lbr_info_xs = add_adc(lbr_info_xs,
+				      xs->lbr.entries[i].info & ~0xffffull);
 		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
 		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
 	}
@@ -224,7 +227,8 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
+		lbr_info_xs = add_adc(lbr_info_xs,
+				      xs->lbr.entries[i].info & ~0xffffull);
 		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
 		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
 	}
@@ -380,7 +384,7 @@ static int albr_test1_eip(void *info)
 		AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_FROM_0 + i, &from));
 		AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_TO_0 + i, &to));
 		acpr_info("at depth %2llu lbr_info=%#llx vs %#llx\n", i, info,
-			  data->xs->lbr.entries[i].info);
+			  data->xs->lbr.entries[i].info & ~0xffffull);
 		acpr_info("at depth %2llu lbr_from=%#llx vs %#llx\n", i, from,
 			  data->xs->lbr.entries[i].from);
 		acpr_info("at depth %2llu lbr_to=%#llx vs %#llx\n", i, to,

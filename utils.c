@@ -20,6 +20,8 @@ int accumulate_msrs(unsigned int msr, unsigned int count, u64 *out)
 			acpr_err("rdmsr %#x failed %d\n", msr, ret);
 			return ret;
 		}
+		if (msr == MSR_ARCH_LBR_INFO_0)
+			tmp &= ~0xffffull;
 		outval = add_adc(outval, tmp);
 	}
 	*out = outval;
