@@ -101,6 +101,8 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
+	acpr_info("xs xstate_bv=%#llx xcomp_bv=%#llx\n", xs->header.xfeatures,
+		  xs->header.xcomp_bv);
 	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
 		   xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
