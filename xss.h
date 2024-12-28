@@ -95,7 +95,7 @@ struct albr_xregs_state {
 
 static inline int albr_xsaves(struct albr_xregs_state *xstate, u64 mask)
 {
-	int err = 0;
+	int err;
 
 	ALBR_XSTATE_OP(ALBR_XSAVES, xstate, (u32)mask, (u32)(mask >> 32), err);
 	if (err)
@@ -111,7 +111,7 @@ static inline int albr_xsaves(struct albr_xregs_state *xstate, u64 mask)
 
 static inline int albr_xrstors(struct albr_xregs_state *xstate, u64 mask)
 {
-	int err = 0;
+	int err;
 
 	ALBR_XSTATE_OP(ALBR_XRSTORS, xstate, (u32)mask, (u32)(mask >> 32), err);
 	return err;
