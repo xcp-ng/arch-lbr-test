@@ -73,7 +73,7 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* phase 2 */
 
-	wrmsrl(MSR_ARCH_LBR_CTL, 0);
+	lbr_ctl_restore(orig_lbr_ctl);
 
 	/* test with lbr inactive */
 
