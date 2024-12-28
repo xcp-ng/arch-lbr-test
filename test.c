@@ -6,8 +6,8 @@
 
 static DEFINE_MUTEX(albr_test0_lock);
 
-static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
-			   u64 orig_lbr_ctl, u64 curr_lbr_ctl)
+static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
+			   u64 curr_lbr_ctl)
 {
 	u64 lbr_info, lbr_from, lbr_to;
 	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
@@ -16,7 +16,12 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	unsigned int eax, ebx, ecx, edx;
 	u64 tmp;
 	unsigned long flags;
+	struct albr_xregs_state *xs;
 	int ret = -EIO;
+
+	xs = albr_xstate_alloc();
+	AASSERT_NE("p", NULL, xs);
+	acpr_info("xs=%px\n", xs);
 
 	/* gather some data */
 	msleep(100);
@@ -61,7 +66,8 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
+		   xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", curr_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -95,9 +101,31 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
+		   xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
+
+	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
+	for (unsigned int i = 0; i < depth; i++) {
+		lbr_info_xs = add_adc(lbr_info_xs, xs->lbr.entries[i].info);
+		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
+		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
+	}
+	acpr_info("xs summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
+		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
+	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
+	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
+	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
+
+	acpr_info("xs        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
+		  xs->lbr.ler_info, xs->lbr.ler_from, xs->lbr.ler_to);
+	AASSERT_EQ("#llx", ler_info, xs->lbr.ler_info);
+	AASSERT_EQ("#llx", ler_from, xs->lbr.ler_from);
+	AASSERT_EQ("#llx", ler_to, xs->lbr.ler_to);
+
+	/* test xrstors */
+	AASSERT_EQ("d", 0, albr_xrstors(xs, XFEATURE_MASK_LBR));
 
 	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
 	for (unsigned int i = 0; i < depth; i++) {
@@ -126,7 +154,8 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
+		   xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -172,7 +201,6 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to_2));
 	acpr_info("of        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
 		  ler_info_2, ler_from_2, ler_to_2);
-
 	AASSERT_EQ("#llx", ler_info, ler_info_2);
 	AASSERT_EQ("#llx", ler_from, ler_from_2);
 	AASSERT_EQ("#llx", ler_to, ler_to_2);
@@ -181,7 +209,8 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
+		   xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -204,12 +233,28 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 	AASSERT_EQ("#llx", ler_to, xs->lbr.ler_to);
 
 	/* clear lbr with xrstors */
+	memset(xs, 0, ALBR_XSTATE_SIZE);
+	xs->header.xcomp_bv = XCOMP_BV_COMPACTED_FORMAT | XFEATURE_MASK_LBR;
+	AASSERT_EQ("d", 0, albr_xrstors(xs, XFEATURE_MASK_LBR));
+
+	/* this should clear ler */
+	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info));
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from));
+	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to));
+	acpr_info("of zeroed ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
+		  ler_info, ler_from, ler_to);
+	AASSERT_EQ("#llx", 0ull, ler_info);
+	AASSERT_EQ("#llx", 0ull, ler_from);
+	AASSERT_EQ("#llx", 0ull, ler_to);
 
 	ret = 0;
 
 aassert_fail:
 	local_irq_restore(flags);
 	mutex_unlock(&albr_test0_lock);
+
+	if (xs)
+		albr_xstate_free(xs);
 
 	return ret;
 }
@@ -227,10 +272,6 @@ static int albr_test0_cpu(void *info)
 	acpr_info("lbr_ctl=%#llx, lbr_depth=%#llx\n", orig_lbr_ctl,
 		  orig_lbr_depth);
 
-	struct albr_xregs_state *xs = albr_xstate_alloc();
-	AASSERT_NE("p", NULL, xs);
-	acpr_info("xs=%px\n", xs);
-
 	for (unsigned int depth = 8; depth <= 64; depth += 8) {
 		if (!(cpuid_eax(0x1c) & depth_to_depth_bit(depth)))
 			continue;
@@ -242,15 +283,12 @@ static int albr_test0_cpu(void *info)
 				  (0x7full << ARCH_LBR_CTL_FILTER_OFFSET) |
 				  ARCH_LBR_CTL_LBREN;
 		AASSERT_EQ("d", 0, try_wrmsrl(MSR_ARCH_LBR_CTL, new_lbr_ctl));
-		AASSERT_EQ("d", 0, albr_test0_doit(xs, depth, 0, new_lbr_ctl));
+		AASSERT_EQ("d", 0, albr_test0_doit(depth, 0, new_lbr_ctl));
 	}
 
 	success = true;
 
 aassert_fail:
-	if (xs)
-		albr_xstate_free(xs);
-
 	lbr_ctl_restore(orig_lbr_ctl);
 	lbr_depth_restore(orig_lbr_depth);
 
@@ -298,7 +336,8 @@ static int albr_test1_lip(void *info)
 	msleep(1000);
 
 	AASSERT_EQ("d", 0, albr_xsaves(data->xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, data->xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
+		   data->xs->header.xfeatures & XFEATURE_MASK_LBR);
 
 aassert_fail:
 	lbr_ctl_restore(orig_lbr_ctl);
