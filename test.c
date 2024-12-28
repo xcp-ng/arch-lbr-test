@@ -10,7 +10,7 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 			   u64 curr_lbr_ctl)
 {
 	u64 lbr_info, lbr_from, lbr_to;
-	u64 lbr_info_xs, lbr_from_xs, lbr_to_xs;
+	u64 lbr_info_2, lbr_from_2, lbr_to_2;
 	u64 ler_info, ler_from, ler_to;
 	u64 ler_info_2, ler_from_2, ler_to_2;
 	unsigned int eax, ebx, ecx, edx;
@@ -51,27 +51,12 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* test with lbr active */
 
-	AASSERT_EQ("d", 0,
-		   accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info));
-	AASSERT_EQ("d", 0,
-		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
-	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
-	acpr_info("ac summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info, lbr_from, lbr_to);
-	AASSERT_NE("#llx", 0ull, lbr_info);
-	AASSERT_NE("#llx", 0ull, lbr_from);
-	AASSERT_NE("#llx", 0ull, lbr_to);
+	ACCUMULATE_LBR(depth, lbr_info, lbr_from, lbr_to);
+	TEST_LBR("ac summed", 0, 0, 0, NE, lbr_info, lbr_from, lbr_to);
 
 	/* test xsaves with lbr active */
 
-	memset(xs, 0, ALBR_XSTATE_SIZE);
-	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	acpr_info("xs xstate_bv=%#llx xcomp_bv=%#llx\n", xs->header.xfeatures,
-		  xs->header.xcomp_bv);
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
-		   xs->header.xfeatures & XFEATURE_MASK_LBR);
-	AASSERT_EQ("#llx", curr_lbr_ctl, xs->lbr.lbr_ctl);
-	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
+	READ_XS("x0", curr_lbr_ctl, depth, xs);
 
 	/* phase 2 */
 
@@ -79,77 +64,27 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* test with lbr inactive */
 
-	AASSERT_EQ("d", 0,
-		   accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info));
-	AASSERT_EQ("d", 0,
-		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
-	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
-	acpr_info("of summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info, lbr_from, lbr_to);
-	AASSERT_NE("#llx", 0ull, lbr_info);
-	AASSERT_NE("#llx", 0ull, lbr_from);
-	AASSERT_NE("#llx", 0ull, lbr_to);
-
-	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to));
-	acpr_info("of        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  ler_info, ler_from, ler_to);
-	AASSERT_NE("#llx", 0ull, ler_info);
-	AASSERT_NE("#llx", 0ull, ler_from);
-	AASSERT_NE("#llx", 0ull, ler_to);
+	ACCUMULATE_LBR(depth, lbr_info, lbr_from, lbr_to);
+	TEST_LBR("of summed", 0, 0, 0, NE, lbr_info, lbr_from, lbr_to);
+	READ_LER(ler_info, ler_from, ler_to);
+	TEST_LER("of       ", 0, 0, 0, NE, ler_info, ler_from, ler_to);
 
 	/* test xsaves read with lbr inactive */
 
-	memset(xs, 0, ALBR_XSTATE_SIZE);
-	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	acpr_info("xs xstate_bv=%#llx xcomp_bv=%#llx\n", xs->header.xfeatures,
-		  xs->header.xcomp_bv);
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
-		   xs->header.xfeatures & XFEATURE_MASK_LBR);
-	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
-	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
-
-	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
-	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs,
-				      xs->lbr.entries[i].info & ~0xffffull);
-		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
-		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
-	}
-	acpr_info("xs summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
-	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
-	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
-	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
-
-	acpr_info("xs        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  xs->lbr.ler_info, xs->lbr.ler_from, xs->lbr.ler_to);
-	AASSERT_EQ("#llx", ler_info, xs->lbr.ler_info);
-	AASSERT_EQ("#llx", ler_from, xs->lbr.ler_from);
-	AASSERT_EQ("#llx", ler_to, xs->lbr.ler_to);
+	READ_XS("xs", 0, depth, xs);
+	ACCUMULATE_LBR_XS(depth, lbr_info_2, lbr_from_2, lbr_to_2, xs);
+	TEST_LBR("xs summed", lbr_info, lbr_from, lbr_to, EQ, lbr_info_2,
+		 lbr_from_2, lbr_to_2);
+	TEST_LER_XS("xs       ", ler_info, ler_from, ler_to, EQ, xs);
 
 	/* test xrstors */
 	AASSERT_EQ("d", 0, albr_xrstors(xs, XFEATURE_MASK_LBR));
-
-	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
-	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs,
-				      xs->lbr.entries[i].info & ~0xffffull);
-		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
-		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
-	}
-	acpr_info("xs summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
-	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
-	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
-	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
-
-	acpr_info("xs        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  xs->lbr.ler_info, xs->lbr.ler_from, xs->lbr.ler_to);
-	AASSERT_EQ("#llx", ler_info, xs->lbr.ler_info);
-	AASSERT_EQ("#llx", ler_from, xs->lbr.ler_from);
-	AASSERT_EQ("#llx", ler_to, xs->lbr.ler_to);
+	ACCUMULATE_LBR(depth, lbr_info_2, lbr_from_2, lbr_to_2);
+	TEST_LBR("xr summed", lbr_info, lbr_from, lbr_to, EQ, lbr_info_2,
+		 lbr_from_2, lbr_to_2);
+	READ_LER(ler_info_2, ler_from_2, ler_to_2);
+	TEST_LER("xr       ", ler_info, ler_from, ler_to, EQ, ler_info_2,
+		 ler_from_2, ler_to_2);
 
 	/* force vmexit if any */
 
@@ -158,33 +93,11 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* test xsaves read once more with lbr inactive */
 
-	memset(xs, 0, ALBR_XSTATE_SIZE);
-	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	acpr_info("xs xstate_bv=%#llx xcomp_bv=%#llx\n", xs->header.xfeatures,
-		  xs->header.xcomp_bv);
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
-		   xs->header.xfeatures & XFEATURE_MASK_LBR);
-	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
-	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
-
-	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
-	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs,
-				      xs->lbr.entries[i].info & ~0xffffull);
-		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
-		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
-	}
-	acpr_info("x2 summed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
-	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
-	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
-	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
-
-	acpr_info("x2        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  xs->lbr.ler_info, xs->lbr.ler_from, xs->lbr.ler_to);
-	AASSERT_EQ("#llx", ler_info, xs->lbr.ler_info);
-	AASSERT_EQ("#llx", ler_from, xs->lbr.ler_from);
-	AASSERT_EQ("#llx", ler_to, xs->lbr.ler_to);
+	READ_XS("x2", 0, depth, xs);
+	ACCUMULATE_LBR_XS(depth, lbr_info_2, lbr_from_2, lbr_to_2, xs);
+	TEST_LBR("x2 summed", lbr_info, lbr_from, lbr_to, EQ, lbr_info_2,
+		 lbr_from_2, lbr_to_2);
+	TEST_LER_XS("x2       ", ler_info, ler_from, ler_to, EQ, xs);
 
 	/* clear lbr */
 
@@ -192,57 +105,23 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* test with lbr zeroed */
 
-	AASSERT_EQ("d", 0,
-		   accumulate_msrs(MSR_ARCH_LBR_INFO_0, depth, &lbr_info));
-	AASSERT_EQ("d", 0,
-		   accumulate_msrs(MSR_ARCH_LBR_FROM_0, depth, &lbr_from));
-	AASSERT_EQ("d", 0, accumulate_msrs(MSR_ARCH_LBR_TO_0, depth, &lbr_to));
-	acpr_info("of zeroed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info, lbr_from, lbr_to);
-	AASSERT_EQ("#llx", 0ull, lbr_info);
-	AASSERT_EQ("#llx", 0ull, lbr_from);
-	AASSERT_EQ("#llx", 0ull, lbr_to);
+	ACCUMULATE_LBR(depth, lbr_info, lbr_from, lbr_to);
+	TEST_LBR("of zeroed", 0, 0, 0, EQ, lbr_info, lbr_from, lbr_to);
 
 	/* clearing lbr doesn't clear ler */
 
-	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info_2));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from_2));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to_2));
-	acpr_info("of        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  ler_info_2, ler_from_2, ler_to_2);
-	AASSERT_EQ("#llx", ler_info, ler_info_2);
-	AASSERT_EQ("#llx", ler_from, ler_from_2);
-	AASSERT_EQ("#llx", ler_to, ler_to_2);
+	READ_LER(ler_info_2, ler_from_2, ler_to_2);
+	TEST_LER("of       ", ler_info, ler_from, ler_to, EQ, ler_info_2,
+		 ler_from_2, ler_to_2);
 
 	/* test xsaves read with lbr zeroed */
 
-	memset(xs, 0, ALBR_XSTATE_SIZE);
-	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	acpr_info("xs xstate_bv=%#llx xcomp_bv=%#llx\n", xs->header.xfeatures,
-		  xs->header.xcomp_bv);
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
-		   xs->header.xfeatures & XFEATURE_MASK_LBR);
-	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
-	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
-
-	lbr_info_xs = 0, lbr_from_xs = 0, lbr_to_xs = 0;
-	for (unsigned int i = 0; i < depth; i++) {
-		lbr_info_xs = add_adc(lbr_info_xs,
-				      xs->lbr.entries[i].info & ~0xffffull);
-		lbr_from_xs = add_adc(lbr_from_xs, xs->lbr.entries[i].from);
-		lbr_to_xs = add_adc(lbr_to_xs, xs->lbr.entries[i].to);
-	}
-	acpr_info("xs zeroed lbr_info=%#llx lbr_from=%#llx lbr_to=%#llx\n",
-		  lbr_info_xs, lbr_from_xs, lbr_to_xs);
-	AASSERT_EQ("#llx", lbr_info, lbr_info_xs);
-	AASSERT_EQ("#llx", lbr_from, lbr_from_xs);
-	AASSERT_EQ("#llx", lbr_to, lbr_to_xs);
-
-	acpr_info("xs        ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  xs->lbr.ler_info, xs->lbr.ler_from, xs->lbr.ler_to);
-	AASSERT_EQ("#llx", ler_info, xs->lbr.ler_info);
-	AASSERT_EQ("#llx", ler_from, xs->lbr.ler_from);
-	AASSERT_EQ("#llx", ler_to, xs->lbr.ler_to);
+	READ_XS("x3", 0, depth, xs);
+	ACCUMULATE_LBR_XS(depth, lbr_info, lbr_from, lbr_to, xs);
+	TEST_LBR("x3 summed", 0, 0, 0, EQ, lbr_info, lbr_from, lbr_to);
+	READ_LER(ler_info_2, ler_from_2, ler_to_2);
+	TEST_LER("x3       ", ler_info, ler_from, ler_to, EQ, ler_info_2,
+		 ler_from_2, ler_to_2);
 
 	/* clear lbr with xrstors */
 	memset(xs, 0, ALBR_XSTATE_SIZE);
@@ -250,14 +129,8 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 	AASSERT_EQ("d", 0, albr_xrstors(xs, XFEATURE_MASK_LBR));
 
 	/* this should clear ler */
-	AASSERT_EQ("d", 0, rdmsrl_safe(0x1e0, &ler_info));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTFROMIP, &ler_from));
-	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_IA32_LASTINTTOIP, &ler_to));
-	acpr_info("of zeroed ler_info=%#llx ler_from=%#llx ler_to=%#llx\n",
-		  ler_info, ler_from, ler_to);
-	AASSERT_EQ("#llx", 0ull, ler_info);
-	AASSERT_EQ("#llx", 0ull, ler_from);
-	AASSERT_EQ("#llx", 0ull, ler_to);
+	READ_LER(ler_info, ler_from, ler_to);
+	TEST_LER("r0       ", 0, 0, 0, EQ, ler_info, ler_from, ler_to);
 
 	ret = 0;
 
