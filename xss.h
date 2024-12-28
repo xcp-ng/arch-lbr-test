@@ -103,9 +103,7 @@ static inline int albr_xsaves(struct albr_xregs_state *xstate, u64 mask)
 
 	if (!(xstate->header.xcomp_bv & XCOMP_BV_COMPACTED_FORMAT))
 		return -EIO;
-	if (!(xstate->header.xcomp_bv & XFEATURE_MASK_LBR))
-		return -EIO;
-	if (!(xstate->header.xfeatures & XFEATURE_MASK_LBR))
+	if (!(xstate->header.xcomp_bv & mask))
 		return -ENOENT;
 
 	return 0;
