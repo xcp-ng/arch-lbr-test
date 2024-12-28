@@ -98,14 +98,14 @@ int test_all_cpus(int (*threadfn)(void *data));
 #define TEST_XS(msg, expected_lbr_ctl, expected_depth, xs)          \
 	acpr_info(msg " xstate_bv=%#llx xcomp_bv=%#llx\n",          \
 		  xs->header.xfeatures, xs->header.xcomp_bv);       \
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,                  \
-		   xs->header.xfeatures &XFEATURE_MASK_LBR);        \
+	AASSERT_EQ("#llx", (u64)ALBR_XFEATURE_MASK_LBR,             \
+		   xs->header.xfeatures &ALBR_XFEATURE_MASK_LBR);   \
 	AASSERT_EQ("#llx", (u64)expected_lbr_ctl, xs->lbr.lbr_ctl); \
 	AASSERT_EQ("#llx", (u64)expected_depth, xs->lbr.lbr_depth);
 
-#define READ_XS(msg, lbr_ctl, depth, xs)                        \
-	memset(xs, 0, ALBR_XSTATE_SIZE);                        \
-	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR)); \
+#define READ_XS(msg, lbr_ctl, depth, xs)                             \
+	memset(xs, 0, ALBR_XSTATE_SIZE);                             \
+	AASSERT_EQ("d", 0, albr_xsaves(xs, ALBR_XFEATURE_MASK_LBR)); \
 	TEST_XS(msg, lbr_ctl, depth, xs);
 
 #define ACCUMULATE_LBR_XS(depth, lbr_info, lbr_from, lbr_to, xs)          \

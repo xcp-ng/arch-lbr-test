@@ -78,7 +78,7 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 	TEST_LER_XS("xs       ", ler_info, ler_from, ler_to, EQ, xs);
 
 	/* test xrstors */
-	AASSERT_EQ("d", 0, albr_xrstors(xs, XFEATURE_MASK_LBR));
+	AASSERT_EQ("d", 0, albr_xrstors(xs, ALBR_XFEATURE_MASK_LBR));
 	ACCUMULATE_LBR(depth, lbr_info_2, lbr_from_2, lbr_to_2);
 	TEST_LBR("xr summed", lbr_info, lbr_from, lbr_to, EQ, lbr_info_2,
 		 lbr_from_2, lbr_to_2);
@@ -125,8 +125,9 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 
 	/* clear lbr with xrstors */
 	memset(xs, 0, ALBR_XSTATE_SIZE);
-	xs->header.xcomp_bv = XCOMP_BV_COMPACTED_FORMAT | XFEATURE_MASK_LBR;
-	AASSERT_EQ("d", 0, albr_xrstors(xs, XFEATURE_MASK_LBR));
+	xs->header.xcomp_bv = XCOMP_BV_COMPACTED_FORMAT |
+			      ALBR_XFEATURE_MASK_LBR;
+	AASSERT_EQ("d", 0, albr_xrstors(xs, ALBR_XFEATURE_MASK_LBR));
 
 	/* this should clear ler */
 	READ_LER(ler_info, ler_from, ler_to);
@@ -222,11 +223,11 @@ static int albr_test1_lip(void *info)
 	wrmsrl(MSR_ARCH_LBR_CTL, data->lbr_ctl);
 	msleep(1000);
 
-	AASSERT_EQ("d", 0, albr_xsaves(data->xs, XFEATURE_MASK_LBR));
+	AASSERT_EQ("d", 0, albr_xsaves(data->xs, ALBR_XFEATURE_MASK_LBR));
 	acpr_info("xs xstate_bv=%#llx xcomp_bv=%#llx\n",
 		  data->xs->header.xfeatures, data->xs->header.xcomp_bv);
-	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR,
-		   data->xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)ALBR_XFEATURE_MASK_LBR,
+		   data->xs->header.xfeatures & ALBR_XFEATURE_MASK_LBR);
 
 aassert_fail:
 	lbr_ctl_restore(orig_lbr_ctl);
@@ -246,7 +247,7 @@ static int albr_test1_eip(void *info)
 	u64 orig_lbr_ctl = lbr_ctl_save();
 
 	AASSERT_EQ("d", 0, wrmsrl_safe(MSR_ARCH_LBR_CTL, 0));
-	AASSERT_EQ("d", 0, albr_xrstors(data->xs, XFEATURE_MASK_LBR));
+	AASSERT_EQ("d", 0, albr_xrstors(data->xs, ALBR_XFEATURE_MASK_LBR));
 
 	u64 found_depth;
 	rdmsrl(MSR_ARCH_LBR_DEPTH, found_depth);
