@@ -61,7 +61,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", curr_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -95,7 +95,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -126,7 +126,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -181,7 +181,7 @@ static int albr_test0_doit(struct albr_xregs_state *xs, unsigned int depth,
 
 	memset(xs, 0, ALBR_XSTATE_SIZE);
 	AASSERT_EQ("d", 0, albr_xsaves(xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, xs->header.xfeatures & XFEATURE_MASK_LBR);
 	AASSERT_EQ("#llx", orig_lbr_ctl, xs->lbr.lbr_ctl);
 	AASSERT_EQ("#llx", (u64)depth, xs->lbr.lbr_depth);
 
@@ -298,7 +298,7 @@ static int albr_test1_lip(void *info)
 	msleep(1000);
 
 	AASSERT_EQ("d", 0, albr_xsaves(data->xs, XFEATURE_MASK_LBR));
-	AASSERT_EQ("#llx", XFEATURE_MASK_LBR, data->xs->header.xfeatures & XFEATURE_MASK_LBR);
+	AASSERT_EQ("#llx", (u64)XFEATURE_MASK_LBR, data->xs->header.xfeatures & XFEATURE_MASK_LBR);
 
 aassert_fail:
 	lbr_ctl_restore(orig_lbr_ctl);
