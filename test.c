@@ -307,14 +307,14 @@ aassert_fail:
 	acpr_info("test 0 %s\n", success ? "succeeded" : "failed");
 
 done:
-	return 0;
+	return success ? 0 : -EIO;
 }
 
 static int albr_test0(void)
 {
 	int ret;
 	ret = test_all_cpus(albr_test0_cpu);
-	apr_info("test 0 finished\n");
+	apr_info("test 0 %s\n", ret == 0 ? "succeeded" : "failed");
 	return ret;
 }
 

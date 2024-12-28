@@ -21,6 +21,8 @@ ssize_t albr_test_store(struct kobject *kobj, struct attribute *attr,
 	if (!test)
 		return -ENOENT;
 	apr_info("running test %d\n", testno);
-	test();
+	ret = test();
+	if (ret)
+		return ret;
 	return count;
 }
