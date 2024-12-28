@@ -310,10 +310,12 @@ done:
 	return 0;
 }
 
-static void albr_test0(void)
+static int albr_test0(void)
 {
-	test_all_cpus(albr_test0_cpu);
+	int ret;
+	ret = test_all_cpus(albr_test0_cpu);
 	apr_info("test 0 finished\n");
+	return ret;
 }
 
 static void albr_detect_cpu(void *info)
@@ -434,7 +436,7 @@ aassert_fail:
 	return ret;
 }
 
-static void albr_test1(void)
+static int albr_test1(void)
 {
 	unsigned int lipid = UINT_MAX, eipid = UINT_MAX;
 	bool success = false;
@@ -465,6 +467,7 @@ static void albr_test1(void)
 
 aassert_fail:
 	apr_info("test 1 %s\n", success ? "succeeded" : "failed");
+	return success ? 0 : -EIO;
 }
 
 static const albr_test albr_tests[] = {

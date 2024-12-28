@@ -33,6 +33,7 @@ int test_all_cpus(int (*threadfn)(void *data))
 	unsigned int cpu;
 	struct task_struct **threads =
 		kcalloc(nr_cpu_ids, sizeof(void *), GFP_KERNEL);
+	int ret = 0;
 
 	if (!threads) {
 		apr_err("cannot allocate thread list\n");
@@ -59,8 +60,8 @@ int test_all_cpus(int (*threadfn)(void *data))
 	}
 	for (unsigned int cpu = 0; cpu < nr_cpu_ids; cpu++)
 		if (!IS_ERR_OR_NULL(threads[cpu]))
-			kthread_stop_put(threads[cpu]);
+			ret |= kthread_stop_put(threads[cpu]);
 
 	kfree(threads);
-	return 0;
+	return ret ? -EIO : 0;
 }
