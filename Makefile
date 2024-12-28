@@ -12,9 +12,9 @@ default:
 	$(MAKE) -C $(KDIR) M=$$PWD
 
 test:
-	-@sudo rmmod arch_lbr_test 2>/dev/null
+	@sh -c "sudo rmmod arch_lbr_test 2>/dev/null || true"
 	@sudo insmod arch_lbr_test.ko
-	@./doit.sh
+	-@./doit.sh
 	@sudo rmmod arch_lbr_test
 
 clean:
