@@ -30,5 +30,5 @@
 
 typedef int (*albr_test)(void);
 
-const albr_test albr_get_tests(int testno);
+albr_test albr_get_tests(int testno);
 size_t albr_max_tests(void);

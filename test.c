@@ -344,12 +344,12 @@ aassert_fail:
 	return success ? 0 : -EIO;
 }
 
-static const albr_test albr_tests[] = {
+static albr_test albr_tests[] = {
 	albr_test0,
 	albr_test1,
 };
 
-const albr_test albr_get_tests(int testno)
+albr_test albr_get_tests(int testno)
 {
 	if (testno < 0 || testno >= albr_max_tests())
 		return NULL;
