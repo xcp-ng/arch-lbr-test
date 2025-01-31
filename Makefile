@@ -18,6 +18,6 @@ test:
 	@sudo rmmod arch_lbr_test
 
 clean:
-	$(RM) *.ko *.mod *.mod.[co] *.cmd .*.cmd
+	$(MAKE) -C $(KDIR) M=$$PWD clean
 
 endif
