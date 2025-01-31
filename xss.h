@@ -6,7 +6,7 @@
 #define ALBR_XFEATURE_MASK_LBR (1 << 15)
 
 #ifdef CONFIG_X86_64
-#define ALBR_REX_PREFIX "0x48, "
+#define ALBR_REX_PREFIX "0x48,"
 #else
 #define ALBR_REX_PREFIX
 #endif

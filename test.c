@@ -17,8 +17,7 @@ static const char *albr_exfunc_names[ALBR_EXFUNC_MAX] = {
 
 static enum albr_exfuncs albr_exfunc = ALBR_EXFUNC_MEMACCESS;
 
-static int albr_set_exfunc(const char *val,
-			   const struct kernel_param *kp)
+static int albr_set_exfunc(const char *val, const struct kernel_param *kp)
 {
 	unsigned int i;
 
@@ -32,39 +31,39 @@ static int albr_set_exfunc(const char *val,
 	return -EINVAL;
 }
 
-static int albr_get_exfunc(char *buffer,
-			   const struct kernel_param *kp)
+static int albr_get_exfunc(char *buffer, const struct kernel_param *kp)
 {
-	return sprintf(buffer, "%s\n", albr_exfunc_names[(unsigned int)albr_exfunc]);
+	return sprintf(buffer, "%s\n",
+		       albr_exfunc_names[(unsigned int)albr_exfunc]);
 }
 
-module_param_call(exception_function, albr_set_exfunc, albr_get_exfunc, NULL, 0644);
+module_param_call(exception_function, albr_set_exfunc, albr_get_exfunc, NULL,
+		  0644);
 
 static void albr_trigger_exception(void)
 {
 	switch (albr_exfunc) {
-		case ALBR_EXFUNC_RDMSR:
-		{
-			/* force an exception by accessing a reserved MSR */
-			/* 
-			 * note: rdmsr is not yet usable on Xen since LER setting
-			 * after exception injection is not yet implemented
-			 */
-			u64 dummy;
-			acpr_info("forcing rdmsr exception %d\n", rdmsrl_safe(0x4000ffff, &dummy));
-			break;
-		}
-		case ALBR_EXFUNC_MEMACCESS:
-		{
-			/* force an exception by accessing a non-canonical address */
-			int dummy;
-			acpr_info("forcing memaccess exception %lu\n",
-				  copy_from_user(&dummy, (const void *)(1ull << 62),
-						 sizeof(dummy)));
-			break;
-		}
-		default:
-			unreachable();
+	case ALBR_EXFUNC_RDMSR: {
+		/* force an exception by accessing a reserved MSR */
+		/* 
+		 * note: rdmsr is not yet usable on Xen since LER setting
+		 * after exception injection is not yet implemented
+		 */
+		u64 dummy;
+		acpr_info("forcing rdmsr exception %d\n",
+			  rdmsrl_safe(0x4000ffff, &dummy));
+		break;
+	}
+	case ALBR_EXFUNC_MEMACCESS: {
+		/* force an exception by accessing a non-canonical address */
+		int dummy;
+		acpr_info("forcing memaccess exception %lu\n",
+			  copy_from_user(&dummy, (const void *)(1ull << 62),
+					 sizeof(dummy)));
+		break;
+	}
+	default:
+		unreachable();
 	}
 }
 
