@@ -7,6 +7,7 @@ else
 
 KDIR ?= /lib/modules/`uname -r`/build
 INSTALL_HDR_PATH ?= /usr/local
+EXFUNC ?= memaccess
 
 default:
 	$(MAKE) -C $(KDIR) M=$$PWD
@@ -14,6 +15,7 @@ default:
 test:
 	@sh -c "sudo rmmod arch_lbr_test 2>/dev/null || true"
 	@sudo insmod arch_lbr_test.ko
+	@echo $(EXFUNC) | sudo tee /sys/module/arch_lbr_test/parameters/exception_function
 	-@./doit.sh
 	@sudo rmmod arch_lbr_test
 

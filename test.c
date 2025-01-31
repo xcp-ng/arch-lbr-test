@@ -4,6 +4,70 @@
 #include "albr_tests.h"
 #include "xss.h"
 
+enum albr_exfuncs {
+	ALBR_EXFUNC_RDMSR,
+	ALBR_EXFUNC_MEMACCESS,
+	ALBR_EXFUNC_MAX,
+};
+
+static const char *albr_exfunc_names[ALBR_EXFUNC_MAX] = {
+	"rdmsr",
+	"memaccess",
+};
+
+static enum albr_exfuncs albr_exfunc = ALBR_EXFUNC_MEMACCESS;
+
+static int albr_set_exfunc(const char *val,
+			   const struct kernel_param *kp)
+{
+	unsigned int i;
+
+	for (i = 0; i < ALBR_EXFUNC_MAX; i++) {
+		if (!strncmp(albr_exfunc_names[i], val,
+			     strlen(albr_exfunc_names[i]))) {
+			albr_exfunc = (enum albr_exfuncs)i;
+			return 0;
+		}
+	}
+	return -EINVAL;
+}
+
+static int albr_get_exfunc(char *buffer,
+			   const struct kernel_param *kp)
+{
+	return sprintf(buffer, "%s\n", albr_exfunc_names[(unsigned int)albr_exfunc]);
+}
+
+module_param_call(exception_function, albr_set_exfunc, albr_get_exfunc, NULL, 0644);
+
+static void albr_trigger_exception(void)
+{
+	switch (albr_exfunc) {
+		case ALBR_EXFUNC_RDMSR:
+		{
+			/* force an exception by accessing a reserved MSR */
+			/* 
+			 * note: rdmsr is not yet usable on Xen since LER setting
+			 * after exception injection is not yet implemented
+			 */
+			u64 dummy;
+			acpr_info("forcing rdmsr exception %d\n", rdmsrl_safe(0x4000ffff, &dummy));
+			break;
+		}
+		case ALBR_EXFUNC_MEMACCESS:
+		{
+			/* force an exception by accessing a non-canonical address */
+			int dummy;
+			acpr_info("forcing memaccess exception %lu\n",
+				  copy_from_user(&dummy, (const void *)(1ull << 62),
+						 sizeof(dummy)));
+			break;
+		}
+		default:
+			unreachable();
+	}
+}
+
 static DEFINE_MUTEX(albr_test0_lock);
 
 static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
@@ -39,15 +103,7 @@ static int albr_test0_doit(unsigned int depth, u64 orig_lbr_ctl,
 	AASSERT_EQ("d", 0, rdmsrl_safe(MSR_ARCH_LBR_DEPTH, &tmp));
 	AASSERT_EQ("#llx", (uint64_t)depth, tmp);
 
-	/*
-	 * force an exception by accessing a non-canonical address
-	 * rdmsr is not usable here since LER setting after exception
-	 * injection is not yet implemented
-	 */
-	int dummy;
-	acpr_info("forcing exception %lu\n",
-		  copy_from_user(&dummy, (const void *)(1ull << 62),
-				 sizeof(dummy)));
+	albr_trigger_exception();
 
 	/* test with lbr active */
 
